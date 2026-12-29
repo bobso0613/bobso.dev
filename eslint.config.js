@@ -17,15 +17,7 @@ import globals from 'globals';
 
 export default defineConfig(
   {
-    ignores: [
-      'dist',
-      'build',
-      'coverage',
-      'docs',
-      'node_modules',
-      '*.config.js',
-      '*.config.ts',
-    ],
+    ignores: ['dist', 'build', 'coverage', 'docs', 'node_modules', '*.config.js', '*.config.ts'],
   },
 
   js.configs.recommended,
@@ -46,6 +38,7 @@ export default defineConfig(
     files: ['**/*.{ts,tsx}'],
 
     languageOptions: {
+      ecmaVersion: 2015,
       globals: {
         ...globals.browser,
         ...globals.node,
@@ -164,6 +157,12 @@ export default defineConfig(
       'prefer-const': 'error',
 
       'no-var': 'error',
+
+      'func-style': ['error', 'expression', { allowArrowFunctions: true }],
+
+      'prefer-arrow-callback': 'error',
+
+      'arrow-body-style': ['error', 'as-needed'],
 
       'object-shorthand': 'error',
 
