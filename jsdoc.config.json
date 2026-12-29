@@ -1,0 +1,12 @@
+{
+  "$schema": "https://typedoc.org/schema.json",
+  "entryPoints": ["src"],
+  "entryPointStrategy": "expand",
+  "exclude": ["**/*.test.*", "**/*.setup.*"],
+  "out": "docs",
+  "readme": "README.md",
+  "name": "bobso.dev",
+  "includeVersion": true,
+  "highlightLanguages": ["typescript", "tsx", "javascript", "json", "shell", "apache"],
+  "skipErrorChecking": false
+}
