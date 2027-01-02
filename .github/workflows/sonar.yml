@@ -12,8 +12,6 @@ permissions:
 jobs:
   sonar:
     runs-on: ubuntu-latest
-    env:
-      SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
     steps:
       - uses: actions/checkout@v4
 
@@ -25,10 +23,25 @@ jobs:
       - run: npm ci --ignore-scripts
       - run: npm run test:coverage
 
-      - name: Run SonarCloud scan
-        if: env.SONAR_TOKEN != ''
-        uses: SonarSource/sonarqube-scan-action@fd88b7d7ccbaefd23d8f36f73b59db7a3d246602
+      - name: Check SonarCloud token
+        id: sonar-token
+        if: github.event_name == 'push'
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        run: |
+          if [ -n "$SONAR_TOKEN" ]; then
+            echo "available=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "available=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::Skipping SonarCloud scan because SONAR_TOKEN is not configured."
+          fi
 
-      - name: Skip SonarCloud scan when token is unavailable
-        if: env.SONAR_TOKEN == ''
-        run: echo "::warning::Skipping SonarCloud scan because SONAR_TOKEN is not configured."
+      - name: Run SonarCloud scan
+        if: github.event_name == 'push' && steps.sonar-token.outputs.available == 'true'
+        uses: SonarSource/sonarqube-scan-action@fd88b7d7ccbaefd23d8f36f73b59db7a3d246602
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+
+      - name: Skip SonarCloud scan for pull requests
+        if: github.event_name == 'pull_request'
+        run: echo "::notice::SonarCloud scanning runs only after trusted branch pushes."
