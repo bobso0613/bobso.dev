@@ -23,8 +23,21 @@ jobs:
       - run: npm ci --ignore-scripts
       - run: npm run test:coverage
 
-      - name: Run SonarCloud scan
+      - name: Check SonarCloud token
+        id: sonar-token
         if: github.event_name == 'push'
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        run: |
+          if [ -n "$SONAR_TOKEN" ]; then
+            echo "available=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "available=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::Skipping SonarCloud scan because SONAR_TOKEN is not configured."
+          fi
+
+      - name: Run SonarCloud scan
+        if: github.event_name == 'push' && steps.sonar-token.outputs.available == 'true'
         uses: SonarSource/sonarqube-scan-action@fd88b7d7ccbaefd23d8f36f73b59db7a3d246602
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
